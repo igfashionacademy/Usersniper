@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Username checker</title>
+  <meta name="color-scheme" content="dark">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app">
+
+    <header class="topbar">
+      <h1 class="brand">Username checker</h1>
+      <span id="modeBadge" class="badge" data-mode="demo">Demo mode</span>
+    </header>
+
+    <main class="layout">
+
+      <!-- Main column -->
+      <section class="main-col">
+
+        <div class="panel now">
+          <div class="now-head">
+            <span id="nowLabel" class="now-label">Ready</span>
+            <span id="nowChip" class="chip chip-pending" hidden>PENDING</span>
+          </div>
+
+          <div id="nowName" class="now-name idle" aria-live="polite">a1b2</div>
+
+          <div id="progressBar" class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Check progress">
+            <div id="progressFill" class="progress-fill"></div>
+          </div>
+          <div class="progress-meta">
+            <span id="progressText">0 / 0</span>
+            <span id="progressNote" class="muted"></span>
+          </div>
+
+          <div class="actions">
+            <button id="startBtn" class="btn btn-primary" type="button">Start checking</button>
+            <button id="stopBtn" class="btn" type="button" disabled>Stop</button>
+            <button id="retryBtn" class="btn btn-quiet" type="button">Retry pending</button>
+            <button id="resetBtn" class="btn btn-quiet" type="button">Clear results</button>
+          </div>
+        </div>
+
+        <div class="panel stats" aria-label="Totals">
+          <div class="stat">
+            <span class="stat-value stat-ok" id="statAvailable">0</span>
+            <span class="stat-label">Available</span>
+          </div>
+          <div class="stat">
+            <span class="stat-value stat-bad" id="statTaken">0</span>
+            <span class="stat-label">Taken</span>
+          </div>
+          <div class="stat">
+            <span class="stat-value stat-warn" id="statPending">0</span>
+            <span class="stat-label">Pending</span>
+          </div>
+          <div class="stat">
+            <span class="stat-value" id="statSpeed">-</span>
+            <span class="stat-label">Checks per minute</span>
+          </div>
+        </div>
+
+        <div class="panel results">
+          <div class="results-head">
+            <div class="tabs" role="group" aria-label="Filter results">
+              <button class="tab" type="button" data-filter="all" aria-pressed="true">All <span id="countAll">0</span></button>
+              <button class="tab" type="button" data-filter="available" aria-pressed="false">Available <span id="countAvailable">0</span></button>
+              <button class="tab" type="button" data-filter="taken" aria-pressed="false">Taken <span id="countTaken">0</span></button>
+              <button class="tab" type="button" data-filter="pending" aria-pressed="false">Pending <span id="countPending">0</span></button>
+            </div>
+            <div class="export">
+              <button id="copyBtn" class="btn btn-small" type="button">Copy available</button>
+              <button id="txtBtn" class="btn btn-small" type="button">TXT</button>
+              <button id="csvBtn" class="btn btn-small" type="button">CSV</button>
+              <button id="jsonBtn" class="btn btn-small" type="button">JSON</button>
+            </div>
+          </div>
+
+          <ul id="resultList" class="result-list"></ul>
+          <p id="emptyState" class="empty">No results yet. Press Start checking to begin.</p>
+        </div>
+
+      </section>
+
+      <!-- Settings -->
+      <aside class="panel settings">
+        <h2 class="panel-title">Settings</h2>
+
+        <fieldset class="field" id="modeField">
+          <legend>Check method</legend>
+          <div class="segmented">
+            <input type="radio" name="mode" id="modeDemo" value="demo" checked>
+            <label for="modeDemo">Demo</label>
+            <input type="radio" name="mode" id="modeLive" value="live">
+            <label for="modeLive">Live</label>
+          </div>
+          <p class="hint">Demo simulates results so you can test the interface. Live sends real checks through your Cloudflare Worker.</p>
+        </fieldset>
+
+        <div class="field" id="workerField" hidden>
+          <label for="workerUrl">Worker URL</label>
+          <input id="workerUrl" type="url" inputmode="url" placeholder="https://your-worker.workers.dev" autocomplete="off" spellcheck="false">
+        </div>
+
+        <div class="field">
+          <label for="length">Username length</label>
+          <input id="length" type="number" min="2" max="8" value="4">
+        </div>
+
+        <fieldset class="field">
+          <legend>Characters</legend>
+          <label class="check"><input id="useLetters" type="checkbox" checked> Letters (a to z)</label>
+          <label class="check"><input id="useNumbers" type="checkbox" checked> Numbers (0 to 9)</label>
+        </fieldset>
+
+        <div class="field">
+          <label for="count">Names to check</label>
+          <input id="count" type="number" min="1" max="100000" value="200">
+        </div>
+
+        <div class="field">
+          <label for="delay">Delay between checks (ms)</label>
+          <input id="delay" type="number" min="1000" step="100" value="1500">
+          <p class="hint">Minimum 1000. Higher is safer. The checker also slows down automatically if Discord rate limits it.</p>
+        </div>
+      </aside>
+
+    </main>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="config.js"></script>
+  <script src="generator.js"></script>
+  <script src="checker.js"></script>
+  <script src="export.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
